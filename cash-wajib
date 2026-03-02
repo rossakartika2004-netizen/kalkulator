@@ -1,0 +1,143 @@
+import math
+import re
+from datetime import datetime
+
+# Global Variable untuk History
+history_list = []
+
+def simpan_history(log):
+    """Menyimpan log perhitungan dan menjaga maksimal 10 entri."""
+    global history_list
+    history_list.append(f"[{datetime.now().strftime('%H:%M:%S')}] {log}")
+    if len(history_list) > 10:
+        history_list.pop(0)
+
+# --- MODUL EKSPRESI (SOAL 1) ---
+def kalkulator_aritmatika():
+    print("\n=== KALKULATOR ARITMATIKA ===")
+    expr = input("Masukkan ekspresi (cth: 5 + 3 * 2): ")
+    try:
+        if not re.match(r'^[\d\s\+\-\*\/\%\^\(\)\.]+$', expr):
+            raise ValueError("Karakter tidak valid!")
+        
+        hasil = eval(expr.replace('^', '**'))
+        log = f"Aritmatika: {expr} = {hasil}"
+        print(f"Hasil: {hasil}")
+        simpan_history(log)
+    except Exception as e:
+        print(f"Error: {e}")
+
+# --- MODUL SUHU (SOAL 2) ---
+def klasifikasi_suhu(c):
+    if c <= 0: return "Beku"
+    elif 1 <= c <= 15: return "Dingin"
+    elif 16 <= c <= 25: return "Normal"
+    elif 26 <= c <= 35: return "Panas"
+    else: return "Sangat Panas"
+
+def kalkulator_suhu():
+    print("\n=== KALKULATOR SUHU ===")
+    try:
+        c = float(input("Masukkan suhu (Celsius): "))
+        f = (c * 9/5) + 32
+        status = klasifikasi_suhu(c)
+        print(f"Hasil: {f:.1f}°F | Klasifikasi: {status}")
+        simpan_history(f"Suhu: {c}°C -> {f:.1f}°F ({status})")
+    except:
+        print("Input tidak valid!")
+
+# --- MODUL KONVERSI BILANGAN (SOAL 3) ---
+def desimal_ke_basis(n, basis):
+    if n == 0: return "0"
+    simbol = "0123456789ABCDEF"
+    hasil = ""
+    temp_n = n
+    while temp_n > 0:
+        sisa = temp_n % basis
+        hasil = simbol[sisa] + hasil
+        temp_n //= basis
+    return hasil
+
+def basis_ke_desimal(teks, basis):
+    simbol = "0123456789ABCDEF"
+    teks = teks.upper()
+    hasil_desimal = 0
+    n = len(teks)
+    for i, digit in enumerate(teks):
+        nilai_digit = simbol.index(digit)
+        pangkat = n - 1 - i
+        hasil_desimal += nilai_digit * (basis ** pangkat)
+    return hasil_desimal
+
+def kalkulator_bilangan():
+    print("\n=== KONVERSI BILANGAN ===")
+    print("1. Desimal ke Basis Lain")
+    print("2. Basis Lain ke Desimal")
+    sub_pilih = input("Pilih (1/2): ")
+    try:
+        if sub_pilih == '1':
+            dec = int(input("Masukkan angka Desimal: "))
+            b = int(input("Basis Tujuan (2/8/16): "))
+            hasil = desimal_ke_basis(dec, b)
+            print(f"Hasil: {hasil}")
+            simpan_history(f"Konversi: {dec}(10) -> {hasil}({b})")
+        elif sub_pilih == '2':
+            teks = input("Masukkan Angka: ")
+            b = int(input("Basis Asal (2/8/16): "))
+            hasil = basis_ke_desimal(teks, b)
+            print(f"Hasil: {hasil} (Desimal)")
+            simpan_history(f"Konversi: {teks}({b}) -> {hasil}(10)")
+    except Exception as e:
+        print(f"Error: {e}")
+
+# --- FITUR INTEGRASI (SOAL 4) ---
+def export_ke_file():
+    if not history_list:
+        print("History kosong atau sudah diekspor.")
+        return
+    try:
+        # Gunakan mode 'a' (Append) agar menambah line baru
+        with open("hasil_kalkulator.txt", "a") as f:
+            f.write(f"\n--- Update Riwayat: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} ---\n")
+            for h in history_list:
+                f.write(h + "\n")
+        print("Berhasil! Data ditambahkan ke 'hasil_kalkulator.txt'.")
+        history_list.clear() 
+    except Exception as e:
+        print(f"Gagal export: {e}")
+
+# --- MENU UTAMA ---
+def main_menu():
+    while True:
+        print("\n" + "="*34)
+        print("|| SISTEM KALKULATOR MULTI-FUNGSI ||")
+        print("="*34)
+        print("1. Kalkulator Aritmatika")
+        print("2. Kalkulator Suhu")
+        print("3. Kalkulator Konversi Bilangan")
+        print("4. Lihat Riwayat Sementara")
+        print("5. Export Hasil ke File (Update .txt)")
+        print("0. Keluar")
+        print("="*34)
+        
+        pilih = input("Pilih Menu: ")
+        
+        if pilih == '1': kalkulator_aritmatika()
+        elif pilih == '2': kalkulator_suhu()
+        elif pilih == '3': kalkulator_bilangan()
+        elif pilih == '4':
+            print("\n--- RIWAYAT SAAT INI ---")
+            if not history_list: print("(Kosong/Sudah diekspor)")
+            for item in history_list: print(item)
+        elif pilih == '5': export_ke_file()
+        elif pilih == '0':
+            print("Sampai jumpa!")
+            print("Sayonara! Mata ashita!")
+            break
+        else:
+            print("Pilihan tidak tersedia.")
+
+# --- WAJIB: BAGIAN PEMANGGILAN AGAR OUTPUT MUNCUL ---
+
+if __name__ == "__main__":
+    main_menu()
